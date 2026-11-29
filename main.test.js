@@ -46,7 +46,10 @@ class FakeAdapter {
     getObjectAsync(id) {
         return Promise.resolve(this.objects.get(id) || null);
     }
-    getForeignObjectAsync() {
+    getForeignObjectAsync(id) {
+        if (id === 'system.adapter.mielecloudservice.0') {
+            return Promise.resolve({ native: { Client_ID: 'old-client' } });
+        }
         return Promise.resolve({ common: { language: 'de' } });
     }
     extendObjectAsync(id, object) {
@@ -111,7 +114,6 @@ describe('adapter', function () {
             country: 'ch',
             language: 'auto',
             provider: 'auto',
-            redirectUri: 'http://localhost',
         };
         await adapter.handlers.ready();
     });
@@ -127,8 +129,45 @@ describe('adapter', function () {
         assert.equal(server.log.eventRequests, 0);
     });
 
-    it('builds the login address and rejects a wrong code', async () => {
-        await adapter.handlers.message({ command: 'getLoginUrl', from: 'admin', callback: {} });
+    const send = (command, message) => adapter.handlers.message({ command, message, from: 'admin', callback: {} });
+
+    it('shows the login state and takes over the client ID of the old adapter', async () => {
+        await send('getStatus');
+        assert.match(adapter.replies.at(-1).answer.text, /Nicht angemeldet/);
+        await send('importClientId');
+        assert.deepEqual(adapter.replies.at(-1).answer, { native: { clientId: 'old-client' } });
+    });
+
+    it('signs in with one click through the redirect page of admin', async () => {
+        await send('getLoginUrl', { _origin: 'javascript:alert(1)' });
+        assert.match(adapter.replies.at(-1).answer.error, /manual login/);
+        await send('getLoginUrl', { _origin: 'http://iobroker:8081/' });
+        const url = new URL(adapter.replies.at(-1).answer.openUrl);
+        const redirect = 'http://iobroker:8081/oauth2_callbacks/miele-cloud.0/';
+        assert.equal(url.searchParams.get('redirect_uri'), redirect);
+
+        await send('oauth2Callback', { code: 'good-code', state: 'wrong' });
+        assert.ok(adapter.replies.at(-1).answer.error);
+        assert.equal(server.log.eventRequests, 0);
+
+        await send('oauth2Callback', { code: 'good-code', state: url.searchParams.get('state') });
+        assert.match(adapter.replies.at(-1).answer.result, /angemeldet/);
+        await until(() => adapter.val('info.connection') === true, 'connection');
+        assert.equal(server.log.tokenRequests.at(-1).redirect_uri, redirect);
+        await send('getStatus');
+        assert.match(adapter.replies.at(-1).answer.text, /gültig bis/);
+
+        // back to the situation without a login for the following tests
+        await new Promise(resolve => adapter.handlers.unload(resolve));
+        server.log.eventRequests = 0;
+        const { config } = adapter;
+        adapter = loadAdapter(overrides);
+        adapter.config = config;
+        await adapter.handlers.ready();
+    });
+
+    it('builds the manual login address and rejects a wrong code', async () => {
+        await send('getLoginUrl', { manual: true });
         const url = new URL(adapter.replies.at(-1).answer.openUrl);
         assert.equal(url.searchParams.get('client_id'), 'client');
         assert.equal(url.searchParams.get('response_type'), 'code');
@@ -146,7 +185,7 @@ describe('adapter', function () {
     });
 
     it('signs in with the pasted address and creates the appliances', async () => {
-        await adapter.handlers.message({ command: 'getLoginUrl', from: 'admin', callback: {} });
+        await send('getLoginUrl', { manual: true });
         const state = new URL(adapter.replies.at(-1).answer.openUrl).searchParams.get('state');
         await adapter.handlers.message({
             command: 'completeLogin',

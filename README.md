@@ -28,14 +28,12 @@ German documentation: [docs/de/README.md](docs/de/README.md)
 
 ## Setup
 
-1. Create an instance and enter client ID, client secret and the country of your Miele account. Save.
-2. Press **Open Miele login**, sign in on the Miele page and confirm the access.
-3. The browser is then sent to the redirect address. As nothing listens there, an error page is normal.
-4. Copy the complete address from the address bar, paste it into **Address after the login** and press
-   **Finish login**.
+1. Register an application at [developer.miele.com](https://developer.miele.com) and note client ID and client secret.
+2. Create an instance, enter both values and the country of your Miele account, and save.
+3. Press **Sign in at Miele**. On the Miele page choose your country, sign in and confirm the access.
+4. Miele sends the browser back to ioBroker, a confirmation appears. Done.
 
-The redirect address (default `http://localhost`) must be accepted by your Miele application. If Miele rejects it,
-enter the address that is registered for your application.
+The settings page shows whether the adapter is signed in and until when.
 
 | Setting | Meaning |
 |---|---|
@@ -43,7 +41,21 @@ enter the address that is registered for your application.
 | Country of the Miele account | decides which login service is used |
 | Language of the texts | language of status, program and type texts |
 | Login service | `Automatic` uses the new service in the countries Miele lists for it, otherwise the previous one |
-| Redirect address | where the browser is sent after the login |
+
+The way back to ioBroker is `<address of admin>/oauth2_callbacks/miele-cloud.<instance>/`. The adapter only
+accepts the answer to a login it started itself, within 30 minutes.
+
+### If the login is not finished automatically
+
+Tick **The login is not finished automatically**, press **Open login page (manual)** and sign in. The browser then
+shows an error page at `http://localhost`, which is normal. Copy its complete address, paste it into
+**Address after the login** and press **Finish login**.
+
+### Coming from mielecloudservice
+
+**Copy client ID from mielecloudservice** takes over the client ID. The client secret has to be entered once more:
+ioBroker protects it, other adapters cannot read it. The state names differ, see the table in the
+[German documentation](docs/de/README.md#umstieg-von-mielecloudservice).
 
 ## Objects
 
@@ -87,7 +99,7 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
 
 | Log message | Meaning |
 |---|---|
-| `Not signed in at Miele yet` | Run the login in the instance settings |
+| `Not signed in at Miele yet` | Press **Sign in at Miele** in the instance settings |
 | `Connection to Miele lost after … Cause: …` | The cause follows in plain text, the adapter reconnects by itself |
 | `HTTP 503, service unavailable or request limit reached` | Miele limits parallel connections. Do not run several adapters with the same application |
 | `Miele rejected the stored login` | Sign in again |
@@ -100,6 +112,8 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
 
 ### **WORK IN PROGRESS**
 * (Stefan Bühler) initial release
+* (Stefan Bühler) Login with one click: Miele sends the browser back to ioBroker, copying the address is only the fallback
+* (Stefan Bühler) The settings page shows the login state and can take over the client ID of mielecloudservice
 
 ## Disclaimer
 

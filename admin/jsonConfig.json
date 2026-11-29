@@ -21,6 +21,33 @@
             "lg": 12,
             "xl": 12
         },
+        "_developer": {
+            "type": "staticLink",
+            "label": "openDeveloper",
+            "href": "https://developer.miele.com",
+            "button": true,
+            "variant": "outlined",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "_importClientId": {
+            "type": "sendTo",
+            "command": "importClientId",
+            "label": "importClientId",
+            "variant": "outlined",
+            "useNative": true,
+            "hidden": "!!data.clientId",
+            "disabled": "!_alive",
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
         "clientId": {
             "type": "text",
             "label": "clientId",
@@ -258,17 +285,6 @@
                     "label": "providerDomestic"
                 }
             ],
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 4,
-            "xl": 4
-        },
-        "redirectUri": {
-            "type": "text",
-            "label": "redirectUri",
-            "trim": true,
             "xs": 12,
             "sm": 12,
             "md": 6,
@@ -286,6 +302,18 @@
             "lg": 12,
             "xl": 12
         },
+        "_status": {
+            "type": "textSendTo",
+            "command": "getStatus",
+            "container": "text",
+            "hidden": "!_alive",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
         "_loginHint": {
             "type": "staticText",
             "text": "loginHint",
@@ -295,12 +323,50 @@
             "lg": 12,
             "xl": 12
         },
-        "_openLogin": {
+        "_login": {
             "type": "sendTo",
             "command": "getLoginUrl",
-            "label": "openLogin",
+            "label": "loginButton",
             "variant": "contained",
             "openUrl": true,
+            "jsonData": "{\"_origin\": \"${data._origin}\"}",
+            "disabled": "!_alive",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "manualLogin": {
+            "type": "checkbox",
+            "label": "manualCheck",
+            "doNotSave": true,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_manualHint": {
+            "type": "staticText",
+            "text": "manualHint",
+            "hidden": "!data.manualLogin",
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_openManual": {
+            "type": "sendTo",
+            "command": "getLoginUrl",
+            "label": "openManual",
+            "variant": "outlined",
+            "openUrl": true,
+            "jsonData": "{\"manual\": true}",
+            "hidden": "!data.manualLogin",
             "disabled": "!_alive",
             "newLine": true,
             "xs": 12,
@@ -314,6 +380,7 @@
             "label": "authResponse",
             "trim": true,
             "doNotSave": true,
+            "hidden": "!data.manualLogin",
             "newLine": true,
             "xs": 12,
             "sm": 12,
@@ -325,12 +392,13 @@
             "type": "sendTo",
             "command": "completeLogin",
             "label": "completeLogin",
-            "variant": "contained",
+            "variant": "outlined",
             "jsonData": "{\"response\": \"${data.authResponse}\"}",
             "showProcess": true,
             "result": {
                 "ok": "loginSuccessful"
             },
+            "hidden": "!data.manualLogin",
             "disabled": "!_alive || !data.authResponse",
             "newLine": true,
             "xs": 12,

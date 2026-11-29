@@ -22,15 +22,22 @@ Fernsteuerung.
 
 ## Einrichtung
 
-1. Instanz anlegen, Client-ID, Client-Secret und das Land des Miele-Kontos eintragen, speichern.
-2. **Miele-Anmeldung öffnen** drücken und auf der Miele-Seite anmelden. Die gewünschten Geräte freigeben.
-3. Der Browser wird danach zur Weiterleitungsadresse geschickt. Weil dort nichts antwortet, ist eine
-   Fehlerseite normal.
-4. Die vollständige Adresse aus der Adresszeile kopieren, bei **Adresse nach der Anmeldung** einfügen und
-   **Anmeldung abschliessen** drücken.
+1. Auf [developer.miele.com](https://developer.miele.com) eine Anwendung registrieren, Client-ID und Client-Secret
+   notieren.
+2. Instanz anlegen, beide Werte und das Land des Miele-Kontos eintragen, speichern.
+3. **Bei Miele anmelden** drücken. Auf der Miele-Seite das Land wählen, anmelden und den Zugriff bestätigen.
+4. Miele schickt den Browser zurück zum ioBroker, es erscheint eine Bestätigung. Fertig.
 
-Die Weiterleitungsadresse (Standard `http://localhost`) muss zur Miele-Anwendung passen. Lehnt Miele sie ab, die
-bei der Anwendung hinterlegte Adresse eintragen.
+Die Einstellungsseite zeigt, ob der Adapter angemeldet ist und bis wann.
+
+Der Rückweg ist `<Adresse des Admin>/oauth2_callbacks/miele-cloud.<Instanz>/`. Der Adapter nimmt nur die Antwort
+auf eine Anmeldung an, die er selbst begonnen hat, und nur innerhalb von 30 Minuten.
+
+### Falls die Anmeldung nicht automatisch abgeschlossen wird
+
+**Die Anmeldung wird nicht automatisch abgeschlossen** ankreuzen, **Anmeldeseite öffnen (manuell)** drücken und
+anmelden. Der Browser zeigt danach eine Fehlerseite unter `http://localhost`, das ist normal. Deren ganze Adresse
+kopieren, bei **Adresse nach der Anmeldung** einfügen und **Anmeldung abschliessen** drücken.
 
 ## Datenpunkte
 
@@ -70,6 +77,13 @@ MobileStart aktiviert sein. `control.availableActions` zeigt, was Miele momentan
 | `programRequest` | Programm mit Parametern als JSON, z. B. `{"programId": 6}` |
 
 ## Umstieg von mielecloudservice
+
+1. miele-cloud installieren und eine Instanz anlegen. Der alte Adapter kann vorerst weiterlaufen.
+2. **Client-ID von mielecloudservice übernehmen** drücken. Das Client-Secret muss einmal neu eingetragen werden
+   (auf developer.miele.com nachsehen): ioBroker schützt es, andere Adapter können es nicht lesen.
+3. Speichern und **Bei Miele anmelden**.
+4. Skripte, Visualisierungen und Aufzeichnungen auf die neuen Datenpunkte umstellen.
+5. Läuft alles, den alten Adapter ausschalten und löschen.
 
 | mielecloudservice | miele-cloud |
 |---|---|

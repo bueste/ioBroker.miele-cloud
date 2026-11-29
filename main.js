@@ -7,13 +7,36 @@
 const utils = require('@iobroker/adapter-core');
 
 const { MieleApi } = require('./lib/api');
-const { TokenManager, selectProvider } = require('./lib/auth');
+const { TokenManager, selectProvider, MANUAL_REDIRECT } = require('./lib/auth');
 const { EventStream } = require('./lib/eventStream');
 const { describeError } = require('./lib/errors');
 const mapping = require('./lib/mapping');
 const { API_BASE_URL, API_LANGUAGES, STATUS } = require('./lib/constants');
 
 const TOKEN_STATE = 'info.tokenData';
+const OLD_ADAPTER = 'system.adapter.mielecloudservice.0';
+
+// answers shown on the settings page and on the page after the login
+const TEXTS = {
+    signedIn: { en: 'Signed in at Miele, login valid until', de: 'Bei Miele angemeldet, Anmeldung gültig bis' },
+    renewed: { en: 'It is renewed automatically.', de: 'Sie wird automatisch erneuert.' },
+    notSignedIn: {
+        en: 'Not signed in. Press "Sign in at Miele".',
+        de: 'Nicht angemeldet. Auf "Bei Miele anmelden" klicken.',
+    },
+    credentials: {
+        en: 'Enter client ID and client secret and save the settings first.',
+        de: 'Zuerst Client-ID und Client-Secret eintragen und die Einstellungen speichern.',
+    },
+    loginDone: {
+        en: 'Signed in at Miele. You can close this window.',
+        de: 'Bei Miele angemeldet. Dieses Fenster kann geschlossen werden.',
+    },
+    noOldAdapter: {
+        en: 'No client ID of the mielecloudservice adapter found.',
+        de: 'Keine Client-ID des Adapters mielecloudservice gefunden.',
+    },
+};
 
 /**
  * @typedef {object} Appliance
@@ -58,6 +81,7 @@ class MieleCloud extends utils.Adapter {
         /** @type {Promise<void>} */
         this.queue = Promise.resolve();
         this.unloading = false;
+        this.systemLanguage = 'en';
 
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
@@ -68,7 +92,9 @@ class MieleCloud extends utils.Adapter {
     /** Starts the adapter */
     async onReady() {
         await this.setState('info.connection', false, true);
-        const { clientId, clientSecret, redirectUri, country } = this.config;
+        const system = await this.getForeignObjectAsync('system.config');
+        this.systemLanguage = system?.common?.language || 'en';
+        const { clientId, clientSecret, country } = this.config;
         if (!clientId || !clientSecret) {
             this.log.warn(
                 'Client ID and client secret are missing. Please register an application at https://developer.miele.com and enter both in the instance settings.',
@@ -80,7 +106,6 @@ class MieleCloud extends utils.Adapter {
             provider,
             clientId,
             clientSecret,
-            redirectUri,
             endpoints: this.overrides.endpoints,
             storage: { load: () => this.loadTokens(), save: data => this.saveTokens(data) },
             timers: this.timers,
@@ -94,27 +119,30 @@ class MieleCloud extends utils.Adapter {
             baseUrl: this.overrides.baseUrl || API_BASE_URL,
             getAccessToken: () => /** @type {TokenManager} */ (this.auth).getAccessToken(),
             userAgent: `ioBroker.miele-cloud/${this.version || '0'}`,
-            language: await this.getLanguage(),
+            language: this.getLanguage(),
         });
         await this.subscribeStatesAsync('*.control.*');
 
         if (await this.auth.init()) {
             this.startStream();
         } else {
-            this.log.warn(
-                'Not signed in at Miele yet. Open the instance settings, press "Open Miele login", sign in and paste the address of the page you are sent to.',
-            );
+            this.log.warn('Not signed in at Miele yet. Open the instance settings and press "Sign in at Miele".');
         }
     }
 
-    /** @returns {Promise<string>} configured language, otherwise the language of the system */
-    async getLanguage() {
-        let language = this.config.language;
-        if (!language || language === 'auto') {
-            const system = await this.getForeignObjectAsync('system.config');
-            language = system?.common?.language || 'en';
-        }
+    /** @returns {string} configured language, otherwise the language of the system */
+    getLanguage() {
+        const configured = this.config.language;
+        const language = !configured || configured === 'auto' ? this.systemLanguage : configured;
         return API_LANGUAGES.includes(language) ? language : 'en';
+    }
+
+    /**
+     * @param {keyof typeof TEXTS} key - text
+     * @returns {string} the text in German or English, depending on the system
+     */
+    text(key) {
+        return TEXTS[key][this.systemLanguage === 'de' ? 'de' : 'en'];
     }
 
     /** @returns {Promise<any>} stored login, null if there is none or it cannot be read */
@@ -417,28 +445,41 @@ class MieleCloud extends utils.Adapter {
     }
 
     /**
-     * Handles the login buttons of the instance settings
+     * Handles the settings page and the redirect after the login
      *
-     * @param {ioBroker.Message} message - message of the settings page
+     * @param {ioBroker.Message} message - message of the settings page or of admin
      */
     async onMessage(message) {
         if (!message?.callback) {
             return;
         }
-        const reply = answer => this.sendTo(message.from, message.command, answer, message.callback);
+        const reply = (/** @type {any} */ answer) =>
+            this.sendTo(message.from, message.command, answer, message.callback);
+        const data = /** @type {any} */ (message.message) || {};
         try {
-            if (!this.auth) {
-                throw new Error('Enter client ID and client secret and save the settings first.');
-            }
-            if (message.command === 'getLoginUrl') {
-                reply({ openUrl: await this.auth.createLoginUrl(), window: '_blank', saveConfig: false });
+            if (message.command === 'getStatus') {
+                reply(this.loginStatus());
+            } else if (message.command === 'importClientId') {
+                // the client secret is protected by ioBroker and cannot be read by another adapter
+                const old = await this.getForeignObjectAsync(OLD_ADAPTER);
+                const clientId = old?.native?.Client_ID;
+                reply(clientId ? { native: { clientId } } : { error: this.text('noOldAdapter') });
+            } else if (!this.auth) {
+                reply({ error: this.text('credentials') });
+            } else if (message.command === 'getLoginUrl') {
+                const redirect = data.manual ? MANUAL_REDIRECT : this.callbackUrl(data._origin);
+                reply({ openUrl: await this.auth.createLoginUrl(redirect), window: '_blank' });
             } else if (message.command === 'completeLogin') {
-                await this.auth.completeLogin(message.message?.response);
-                this.log.info('Signed in at Miele.');
-                this.startStream();
+                await this.auth.completeLogin(data.response);
+                this.afterLogin();
                 reply({ result: 'ok' });
+            } else if (message.command === 'oauth2Callback') {
+                // sent by admin when Miele redirects the browser to /oauth2_callbacks/<instance>/
+                await this.auth.completeCallback(data);
+                this.afterLogin();
+                reply({ result: this.text('loginDone') });
             } else {
-                throw new Error(`Unknown command ${message.command}`);
+                reply({ error: `Unknown command ${message.command}` });
             }
         } catch (error) {
             const { kind, detail } = describeError(error);
@@ -446,6 +487,33 @@ class MieleCloud extends utils.Adapter {
             this.log.warn(`Login: ${text}`);
             reply({ error: text });
         }
+    }
+
+    /**
+     * @param {unknown} origin - address of admin as seen by the browser
+     * @returns {string} address admin forwards to this instance
+     */
+    callbackUrl(origin) {
+        if (typeof origin !== 'string' || !/^https?:\/\/[^\s?#]+$/.test(origin)) {
+            throw new Error('The address of the admin page is unknown, please use the manual login');
+        }
+        return `${origin.replace(/\/+$/, '')}/oauth2_callbacks/${this.namespace}/`;
+    }
+
+    /** Starts receiving events with the new login */
+    afterLogin() {
+        this.log.info('Signed in at Miele.');
+        this.startStream();
+    }
+
+    /** @returns {{text: string, style: object}} login state for the settings page */
+    loginStatus() {
+        const expires = this.auth?.tokens?.expiresAt;
+        if (!expires) {
+            return { text: this.text(this.auth ? 'notSignedIn' : 'credentials'), style: { color: '#c62828' } };
+        }
+        const date = new Date(expires).toLocaleDateString(this.systemLanguage === 'de' ? 'de-CH' : 'en-GB');
+        return { text: `${this.text('signedIn')} ${date}. ${this.text('renewed')}`, style: { color: '#2e7d32' } };
     }
 
     /**

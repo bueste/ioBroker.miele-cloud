@@ -92,8 +92,7 @@
         "clientSecret": "",
         "country": "de",
         "language": "auto",
-        "provider": "auto",
-        "redirectUri": "http://localhost"
+        "provider": "auto"
     },
     "objects": [],
     "instanceObjects": [
