@@ -110,10 +110,13 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
-* (Stefan Bühler) initial release
-* (Stefan Bühler) Login with one click: Miele sends the browser back to ioBroker, copying the address is only the fallback
-* (Stefan Bühler) The settings page shows the login state and can take over the client ID of mielecloudservice
+### 0.1.0 (2026-11-29)
+* (Stefan Bühler) first release: status, temperatures, doors, programs and control of Miele@home appliances
+* (Stefan Bühler) login with one click, Miele sends the browser back to ioBroker; copying the address is the fallback
+* (Stefan Bühler) every interruption of the connection is logged with its cause
+* (Stefan Bühler) the settings page shows the login state and can take over the client ID of mielecloudservice
+
+[Older changes](CHANGELOG_OLD.md)
 
 ## Disclaimer
 

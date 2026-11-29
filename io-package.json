@@ -1,20 +1,20 @@
 {
     "common": {
         "name": "miele-cloud",
-        "version": "0.0.1",
+        "version": "0.1.0",
         "news": {
-            "0.0.1": {
-                "en": "initial release",
-                "de": "Erstveröffentlichung",
-                "ru": "Начальная версия",
-                "pt": "lançamento inicial",
-                "nl": "Eerste uitgave",
-                "fr": "Première version",
-                "it": "Versione iniziale",
-                "es": "Versión inicial",
-                "pl": "Pierwsze wydanie",
-                "uk": "Початкова версія",
-                "zh-cn": "首次出版"
+            "0.1.0": {
+                "en": "First release: Miele@home appliances through the Miele 3rd Party API, login with one click",
+                "de": "Erste Version: Miele@home-Geräte über die Miele 3rd Party API, Anmeldung mit einem Klick",
+                "ru": "Первая версия: устройства Miele@home через Miele 3rd Party API, вход одним нажатием",
+                "pt": "Primeira versão: aparelhos Miele@home através da API de terceiros da Miele, início de sessão com um clique",
+                "nl": "Eerste versie: Miele@home-apparaten via de Miele 3rd Party API, inloggen met één klik",
+                "fr": "Première version : appareils Miele@home via l'API tierce de Miele, connexion en un clic",
+                "it": "Prima versione: elettrodomestici Miele@home tramite l'API di terze parti Miele, accesso con un clic",
+                "es": "Primera versión: electrodomésticos Miele@home mediante la API de terceros de Miele, inicio de sesión con un clic",
+                "pl": "Pierwsza wersja: urządzenia Miele@home przez Miele 3rd Party API, logowanie jednym kliknięciem",
+                "uk": "Перша версія: пристрої Miele@home через Miele 3rd Party API, вхід одним натисканням",
+                "zh-cn": "首个版本：通过 Miele 第三方 API 连接 Miele@home 电器，一键登录"
             }
         },
         "titleLang": {
