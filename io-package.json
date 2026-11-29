@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "miele-cloud",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "news": {
+            "0.1.1": {
+                "en": "object names are translated into all ioBroker languages",
+                "de": "Objektnamen sind in alle ioBroker-Sprachen übersetzt",
+                "ru": "названия объектов переведены на все языки ioBroker",
+                "pt": "os nomes dos objetos estão traduzidos para todos os idiomas do ioBroker",
+                "nl": "objectnamen zijn in alle ioBroker-talen vertaald",
+                "fr": "les noms des objets sont traduits dans toutes les langues d’ioBroker",
+                "it": "i nomi degli oggetti sono tradotti in tutte le lingue di ioBroker",
+                "es": "los nombres de los objetos están traducidos a todos los idiomas de ioBroker",
+                "pl": "nazwy obiektów są przetłumaczone na wszystkie języki ioBroker",
+                "uk": "назви об’єктів перекладено всіма мовами ioBroker",
+                "zh-cn": "对象名称已翻译成 ioBroker 支持的所有语言"
+            },
             "0.1.0": {
                 "en": "First release: Miele@home appliances through the Miele 3rd Party API, login with one click",
                 "de": "Erste Version: Miele@home-Geräte über die Miele 3rd Party API, Anmeldung mit einem Klick",

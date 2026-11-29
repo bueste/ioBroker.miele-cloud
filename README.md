@@ -109,8 +109,7 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.1.1 (2026-11-29)
 * (Stefan Bühler) object names are translated into all ioBroker languages
 
 ### 0.1.0 (2026-11-29)
