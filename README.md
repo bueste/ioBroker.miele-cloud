@@ -110,6 +110,9 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+* (Stefan Bühler) object names are translated into all ioBroker languages
+
 ### 0.1.0 (2026-11-29)
 * (Stefan Bühler) first release: status, temperatures, doors, programs and control of Miele@home appliances
 * (Stefan Bühler) login with one click, Miele sends the browser back to ioBroker; copying the address is the fallback

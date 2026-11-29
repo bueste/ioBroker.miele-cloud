@@ -282,8 +282,22 @@ class MieleCloud extends utils.Adapter {
             return;
         }
         // names the user changed are kept
-        await this.extendObjectAsync(id, definition, { preserve: { common: ['name'] } });
+        const keepName = !(await this.hasIncompleteName(id, definition.common?.name));
+        await this.extendObjectAsync(id, definition, keepName ? { preserve: { common: ['name'] } } : {});
         this.knownObjects.set(id, signature);
+    }
+
+    /**
+     * @param {string} id - object id
+     * @param {any} name - name the adapter wants to set
+     * @returns {Promise<boolean>} true if the object still has the adapter's own name without all languages
+     */
+    async hasIncompleteName(id, name) {
+        if (this.knownObjects.has(id) || !name || typeof name !== 'object') {
+            return false;
+        }
+        const current = /** @type {any} */ ((await this.getObjectAsync(id))?.common?.name);
+        return !!current && typeof current === 'object' && current.en === name.en && !current['zh-cn'];
     }
 
     /**
