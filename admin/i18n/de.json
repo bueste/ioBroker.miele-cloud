@@ -1,0 +1,20 @@
+{
+    "appHeader": "Miele-Anwendung",
+    "appHint": "Auf developer.miele.com eine Anwendung registrieren und deren Client-ID und Client-Secret hier eintragen. Vor der Anmeldung die Einstellungen speichern.",
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Secret",
+    "country": "Land des Miele-Kontos",
+    "language": "Sprache der Texte",
+    "languageAuto": "Systemsprache",
+    "provider": "Anmeldedienst",
+    "providerAuto": "Automatisch (nach Land)",
+    "providerLegacy": "Bisherige Miele-Anmeldung",
+    "providerDomestic": "Neue Miele-Anmeldung",
+    "redirectUri": "Weiterleitungsadresse",
+    "loginHeader": "Anmeldung",
+    "loginHint": "1. Die Miele-Anmeldeseite öffnen und anmelden. 2. Der Browser wird danach zur Weiterleitungsadresse geschickt, eine Fehlerseite dort ist normal. 3. Die vollständige Adresse aus der Adresszeile kopieren, unten einfügen und die Anmeldung abschliessen.",
+    "openLogin": "Miele-Anmeldung öffnen",
+    "authResponse": "Adresse nach der Anmeldung",
+    "completeLogin": "Anmeldung abschliessen",
+    "loginSuccessful": "Anmeldung erfolgreich"
+}

@@ -1,0 +1,20 @@
+{
+    "appHeader": "Aplicação Miele",
+    "appHint": "Registe uma aplicação em developer.miele.com e introduza aqui o ID e o segredo do cliente. Guarde as definições antes de iniciar sessão.",
+    "clientId": "ID do cliente",
+    "clientSecret": "Segredo do cliente",
+    "country": "País da conta Miele",
+    "language": "Idioma dos textos",
+    "languageAuto": "Idioma do sistema",
+    "provider": "Serviço de início de sessão",
+    "providerAuto": "Automático (por país)",
+    "providerLegacy": "Início de sessão Miele anterior",
+    "providerDomestic": "Novo início de sessão Miele",
+    "redirectUri": "Endereço de redirecionamento",
+    "loginHeader": "Início de sessão",
+    "loginHint": "1. Abra a página de início de sessão da Miele e inicie sessão. 2. O navegador é depois enviado para o endereço de redirecionamento; uma página de erro é normal. 3. Copie o endereço completo da barra de endereços, cole-o abaixo e conclua o início de sessão.",
+    "openLogin": "Abrir início de sessão Miele",
+    "authResponse": "Endereço após o início de sessão",
+    "completeLogin": "Concluir início de sessão",
+    "loginSuccessful": "Sessão iniciada"
+}

@@ -1,0 +1,20 @@
+{
+    "appHeader": "Application Miele",
+    "appHint": "Enregistrez une application sur developer.miele.com et saisissez ici son identifiant et son secret client. Enregistrez les paramètres avant de vous connecter.",
+    "clientId": "Identifiant client",
+    "clientSecret": "Secret client",
+    "country": "Pays du compte Miele",
+    "language": "Langue des textes",
+    "languageAuto": "Langue du système",
+    "provider": "Service de connexion",
+    "providerAuto": "Automatique (selon le pays)",
+    "providerLegacy": "Ancienne connexion Miele",
+    "providerDomestic": "Nouvelle connexion Miele",
+    "redirectUri": "Adresse de redirection",
+    "loginHeader": "Connexion",
+    "loginHint": "1. Ouvrez la page de connexion Miele et connectez-vous. 2. Le navigateur est ensuite envoyé vers l'adresse de redirection ; une page d'erreur y est normale. 3. Copiez l'adresse complète depuis la barre d'adresse, collez-la ci-dessous et terminez la connexion.",
+    "openLogin": "Ouvrir la connexion Miele",
+    "authResponse": "Adresse après la connexion",
+    "completeLogin": "Terminer la connexion",
+    "loginSuccessful": "Connexion réussie"
+}

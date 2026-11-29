@@ -1,0 +1,130 @@
+<img src="admin/miele-cloud.svg" alt="Logo" width="150">
+
+# ioBroker.miele-cloud
+
+**Tests:** ![Test and Release](https://github.com/bueste/ioBroker.miele-cloud/workflows/Test%20and%20Release/badge.svg)
+
+## miele-cloud adapter for ioBroker
+
+Connects Miele@home appliances ([miele.com](https://www.miele.com)) to ioBroker through the official
+[Miele 3rd Party API](https://developer.miele.com): status, temperatures, doors, programs and remote control.
+
+German documentation: [docs/de/README.md](docs/de/README.md)
+
+## Features
+
+- Updates are pushed by Miele (server-sent events), nothing is polled
+- Login in the browser (OAuth2 authorization code flow). The adapter never sees or stores your Miele password
+- The login survives restarts, the access token is refreshed automatically
+- Every interruption of the connection is logged with its cause and duration
+- Only the states and commands an appliance really offers are created
+- Previous and new Miele login service, chosen by the country of your account
+
+## Requirements
+
+- Node.js 22 or newer, js-controller 6.0.11 or newer, admin 7.6.20 or newer
+- A Miele account with the appliances connected in the Miele app
+- Your own application registered at [developer.miele.com](https://developer.miele.com) (client ID and client secret)
+
+## Setup
+
+1. Create an instance and enter client ID, client secret and the country of your Miele account. Save.
+2. Press **Open Miele login**, sign in on the Miele page and confirm the access.
+3. The browser is then sent to the redirect address. As nothing listens there, an error page is normal.
+4. Copy the complete address from the address bar, paste it into **Address after the login** and press
+   **Finish login**.
+
+The redirect address (default `http://localhost`) must be accepted by your Miele application. If Miele rejects it,
+enter the address that is registered for your application.
+
+| Setting | Meaning |
+|---|---|
+| Client ID / Client secret | of your Miele application. The secret is stored encrypted |
+| Country of the Miele account | decides which login service is used |
+| Language of the texts | language of status, program and type texts |
+| Login service | `Automatic` uses the new service in the countries Miele lists for it, otherwise the previous one |
+| Redirect address | where the browser is sent after the login |
+
+## Objects
+
+One device per appliance, named like in the Miele app. States without a value are only created once the appliance
+reports one.
+
+| Channel | States |
+|---|---|
+| `info` | name, type, model, serial number, module and firmware, `reachable` |
+| `status` | `code`, `text`, `working`, remote control flags, light, ventilation step, spin speed, drying step, battery |
+| `signals` | `door`, `failure`, `info` |
+| `program` | `id`, `name`, `type`, `typeText`, `phase`, `phaseText` (not for fridges, freezers and wine units) |
+| `time` | `remaining`, `elapsed`, `startIn` (minutes), `estimatedEnd` |
+| `temperature` | `zone1`…, `targetZone1`…, `coreZone1`…, `coreTargetZone1`… |
+| `consumption` | water, energy and forecasts |
+| `plates` | hob plates |
+| `control` | writable states, see below |
+
+`info.connection` of the instance is `true` while the event stream is open.
+
+## Control
+
+Which commands are possible depends on the appliance and on its current situation, many need remote control or
+MobileStart to be enabled on the appliance. `control.availableActions` shows what Miele accepts at the moment,
+`control.lastResult` the outcome of the last command.
+
+| State | Command |
+|---|---|
+| `start`, `stop`, `pause` | buttons |
+| `power`, `light`, `ambientLight` | on / off |
+| `superCooling`, `superFreezing` | on / off |
+| `targetTemperatureZone1`… | °C, with the limits of the appliance |
+| `ventilationStep`, `mode` | number |
+| `startTime` | delayed start as `HH:MM` |
+| `program` | starts a program; the list appears once the appliance is switched on |
+| `name` | renames the appliance |
+| `command` | any [action](https://developer.miele.com/docs/swagger) as JSON, e.g. `{"processAction": 1}` |
+| `programRequest` | program with parameters as JSON, e.g. `{"programId": 6}` |
+
+## Troubleshooting
+
+| Log message | Meaning |
+|---|---|
+| `Not signed in at Miele yet` | Run the login in the instance settings |
+| `Connection to Miele lost after … Cause: …` | The cause follows in plain text, the adapter reconnects by itself |
+| `HTTP 503, service unavailable or request limit reached` | Miele limits parallel connections. Do not run several adapters with the same application |
+| `Miele rejected the stored login` | Sign in again |
+
+## Changelog
+<!--
+    Placeholder for the next version (at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+
+### **WORK IN PROGRESS**
+* (Stefan Bühler) initial release
+
+## Disclaimer
+
+Miele and Miele@home are trademarks of Miele & Cie. KG. This project is not affiliated with, endorsed or supported
+by Miele. It uses the public 3rd Party API under the terms Miele sets for it. The Miele logo is used with permission.
+
+## License
+MIT License
+
+Copyright (c) 2026 Stefan Bühler <iobroker@mailcarrier.ch>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

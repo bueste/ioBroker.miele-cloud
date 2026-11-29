@@ -1,0 +1,20 @@
+{
+    "appHeader": "Aplikacja Miele",
+    "appHint": "Zarejestruj aplikację na developer.miele.com i wpisz tutaj jej identyfikator i klucz tajny klienta. Przed zalogowaniem zapisz ustawienia.",
+    "clientId": "Identyfikator klienta",
+    "clientSecret": "Klucz tajny klienta",
+    "country": "Kraj konta Miele",
+    "language": "Język tekstów",
+    "languageAuto": "Język systemu",
+    "provider": "Usługa logowania",
+    "providerAuto": "Automatycznie (według kraju)",
+    "providerLegacy": "Dotychczasowe logowanie Miele",
+    "providerDomestic": "Nowe logowanie Miele",
+    "redirectUri": "Adres przekierowania",
+    "loginHeader": "Logowanie",
+    "loginHint": "1. Otwórz stronę logowania Miele i zaloguj się. 2. Przeglądarka zostanie przekierowana na adres przekierowania, strona błędu jest tam normalna. 3. Skopiuj pełny adres z paska adresu, wklej go poniżej i zakończ logowanie.",
+    "openLogin": "Otwórz logowanie Miele",
+    "authResponse": "Adres po zalogowaniu",
+    "completeLogin": "Zakończ logowanie",
+    "loginSuccessful": "Zalogowano"
+}

@@ -1,0 +1,42 @@
+{
+    "cli": true,
+    "target": "directory",
+    "adapterName": "miele-cloud",
+    "title": "Miele Cloud",
+    "description": "Connects Miele@home appliances through the official Miele 3rd Party API",
+    "keywords": "miele, miele@home, household, appliances, fridge, oven, dishwasher, washing machine",
+    "startMode": "daemon",
+    "features": [
+        "adapter"
+    ],
+    "connectionIndicator": "yes",
+    "connectionType": "cloud",
+    "dataSource": "push",
+    "adminFeatures": [],
+    "type": "household",
+    "language": "JavaScript",
+    "adminUi": "json",
+    "tabReact": "no",
+    "releaseScript": "yes",
+    "devServer": "no",
+    "tools": [
+        "ESLint",
+        "type checking"
+    ],
+    "eslintConfig": "official",
+    "es6class": "yes",
+    "indentation": "Space (4)",
+    "quotes": "single",
+    "authorName": "Stefan Bühler",
+    "authorGithub": "bueste",
+    "authorEmail": "iobroker@mailcarrier.ch",
+    "gitRemoteProtocol": "SSH",
+    "dependabot": "yes",
+    "gitCommit": "no",
+    "defaultBranch": "main",
+    "nodeVersion": "22",
+    "license": "MIT License",
+    "replay": "C:\\Users\\STEFAN~1.BUE\\AppData\\Local\\Temp\\claude\\197697cb7cafaa5a\\a705c368-591a-4313-a080-396ce68e2499\\scratchpad\\miele-cloud.replay.json",
+    "expert": "",
+    "creatorVersion": "3.1.5"
+}

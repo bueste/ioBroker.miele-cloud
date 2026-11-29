@@ -1,0 +1,479 @@
+'use strict';
+
+/*
+ * Created with @iobroker/create-adapter v3.1.5
+ */
+
+const utils = require('@iobroker/adapter-core');
+
+const { MieleApi } = require('./lib/api');
+const { TokenManager, selectProvider } = require('./lib/auth');
+const { EventStream } = require('./lib/eventStream');
+const { describeError } = require('./lib/errors');
+const mapping = require('./lib/mapping');
+const { API_BASE_URL, API_LANGUAGES, STATUS } = require('./lib/constants');
+
+const TOKEN_STATE = 'info.tokenData';
+
+/**
+ * @typedef {object} Appliance
+ * @property {string} id - serial number as used by the API
+ * @property {any} [data] - last {ident, state} of the API
+ * @property {any} [actions] - last accepted actions
+ * @property {boolean} programsRequested - the programs were asked for since the appliance was switched on
+ */
+
+class MieleCloud extends utils.Adapter {
+    /**
+     * @param {Partial<utils.AdapterOptions>} [options] - Adapter options
+     * @param {{baseUrl?: string, endpoints?: any, timing?: any}} [overrides] - other servers and durations for tests
+     */
+    constructor(options, overrides = {}) {
+        super({
+            ...options,
+            name: 'miele-cloud',
+        });
+        this.overrides = overrides;
+        /** @type {TokenManager | null} */
+        this.auth = null;
+        /** @type {MieleApi | null} */
+        this.api = null;
+        /** @type {EventStream | null} */
+        this.stream = null;
+        /** keyed by the object id of the appliance */
+        /** @type {Map<string, Appliance>} */
+        this.appliances = new Map();
+        /** definitions of the objects created since the start */
+        /** @type {Map<string, string>} */
+        this.knownObjects = new Map();
+        /** codes and texts seen per state */
+        /** @type {Map<string, Record<string, string>>} */
+        this.codeLists = new Map();
+        // timers of the adapter, they are cleared by the controller when the instance stops
+        this.timers = {
+            setTimeout: (callback, ms) => this.setTimeout(callback, ms),
+            clearTimeout: timer => timer && this.clearTimeout(timer),
+        };
+        /** events are processed one after the other */
+        /** @type {Promise<void>} */
+        this.queue = Promise.resolve();
+        this.unloading = false;
+
+        this.on('ready', this.onReady.bind(this));
+        this.on('stateChange', this.onStateChange.bind(this));
+        this.on('message', this.onMessage.bind(this));
+        this.on('unload', this.onUnload.bind(this));
+    }
+
+    /** Starts the adapter */
+    async onReady() {
+        await this.setState('info.connection', false, true);
+        const { clientId, clientSecret, redirectUri, country } = this.config;
+        if (!clientId || !clientSecret) {
+            this.log.warn(
+                'Client ID and client secret are missing. Please register an application at https://developer.miele.com and enter both in the instance settings.',
+            );
+            return;
+        }
+        const provider = selectProvider(this.config.provider, country);
+        this.auth = new TokenManager({
+            provider,
+            clientId,
+            clientSecret,
+            redirectUri,
+            endpoints: this.overrides.endpoints,
+            storage: { load: () => this.loadTokens(), save: data => this.saveTokens(data) },
+            timers: this.timers,
+            log: this.log,
+            onLoginRequired: () => {
+                this.stream?.stop();
+                this.setConnected(false);
+            },
+        });
+        this.api = new MieleApi({
+            baseUrl: this.overrides.baseUrl || API_BASE_URL,
+            getAccessToken: () => /** @type {TokenManager} */ (this.auth).getAccessToken(),
+            userAgent: `ioBroker.miele-cloud/${this.version || '0'}`,
+            language: await this.getLanguage(),
+        });
+        await this.subscribeStatesAsync('*.control.*');
+
+        if (await this.auth.init()) {
+            this.startStream();
+        } else {
+            this.log.warn(
+                'Not signed in at Miele yet. Open the instance settings, press "Open Miele login", sign in and paste the address of the page you are sent to.',
+            );
+        }
+    }
+
+    /** @returns {Promise<string>} configured language, otherwise the language of the system */
+    async getLanguage() {
+        let language = this.config.language;
+        if (!language || language === 'auto') {
+            const system = await this.getForeignObjectAsync('system.config');
+            language = system?.common?.language || 'en';
+        }
+        return API_LANGUAGES.includes(language) ? language : 'en';
+    }
+
+    /** @returns {Promise<any>} stored login, null if there is none or it cannot be read */
+    async loadTokens() {
+        const state = await this.getStateAsync(TOKEN_STATE);
+        if (!state?.val) {
+            return null;
+        }
+        try {
+            return JSON.parse(this.decrypt(String(state.val)));
+        } catch {
+            this.log.warn('The stored login cannot be read, please sign in again.');
+            return null;
+        }
+    }
+
+    /**
+     * @param {any} data - login to store, encrypted with the secret of this installation
+     */
+    async saveTokens(data) {
+        await this.setState(TOKEN_STATE, this.encrypt(JSON.stringify(data)), true);
+        if (data?.tokens) {
+            await this.setState('info.tokenExpires', data.tokens.expiresAt, true);
+        }
+    }
+
+    /** (Re)starts the event stream */
+    startStream() {
+        this.stream?.stop();
+        const api = /** @type {MieleApi} */ (this.api);
+        this.stream = new EventStream({
+            open: signal => api.openEventStream(signal),
+            onEvent: (name, data) => this.enqueue(() => this.handleEvent(name, data)),
+            onConnection: connected => this.setConnected(connected),
+            onUnauthorized: () => /** @type {TokenManager} */ (this.auth).refresh(true),
+            timers: this.timers,
+            log: this.log,
+            timing: this.overrides.timing,
+        });
+        this.stream.start();
+    }
+
+    /**
+     * @param {boolean} connected - state of the event stream
+     */
+    setConnected(connected) {
+        if (!this.unloading) {
+            this.setState('info.connection', connected, true)?.catch(error => this.log.debug(error.message));
+        }
+    }
+
+    /**
+     * @param {() => Promise<void>} task - work to run after the previous one
+     * @returns {Promise<void>} resolves when the task is done
+     */
+    enqueue(task) {
+        this.queue = this.queue.then(task).catch(error => {
+            if (!this.unloading) {
+                this.log.error(`Processing failed: ${error.stack || error}`);
+            }
+        });
+        return this.queue;
+    }
+
+    /**
+     * @param {string} name - name of the event
+     * @param {any} data - parsed data of the event
+     */
+    async handleEvent(name, data) {
+        if (this.unloading || !data || typeof data !== 'object') {
+            return;
+        }
+        if (name === 'devices') {
+            for (const [deviceId, device] of Object.entries(data)) {
+                await this.updateAppliance(deviceId, device);
+            }
+            for (const [objectId, appliance] of this.appliances) {
+                if (!(appliance.id in data) && appliance.data) {
+                    await this.setStateChangedAsync(`${objectId}.info.reachable`, false, true);
+                }
+            }
+        } else if (name === 'actions') {
+            for (const [deviceId, actions] of Object.entries(data)) {
+                await this.updateActions(deviceId, actions);
+            }
+        } else if (name === 'error') {
+            this.log.warn(`Miele reported an error: ${JSON.stringify(data).slice(0, 300)}`);
+        } else {
+            this.log.debug(`Event "${name}" is not used`);
+        }
+    }
+
+    /**
+     * @param {string} deviceId - serial number of the API
+     * @returns {string} id usable in ioBroker
+     */
+    toObjectId(deviceId) {
+        return String(deviceId).replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_');
+    }
+
+    /**
+     * @param {string} deviceId - serial number of the API
+     * @returns {{objectId: string, appliance: Appliance}} the known or a new appliance
+     */
+    getAppliance(deviceId) {
+        const objectId = this.toObjectId(deviceId);
+        let appliance = this.appliances.get(objectId);
+        if (!appliance) {
+            appliance = { id: deviceId, programsRequested: false };
+            this.appliances.set(objectId, appliance);
+        }
+        return { objectId, appliance };
+    }
+
+    /**
+     * Creates or updates an object if its definition changed since the start
+     *
+     * @param {string} id - object id
+     * @param {any} definition - object
+     */
+    async ensureObject(id, definition) {
+        // the API only names the current value of a code, so the list grows with every new value
+        const known = this.codeLists.get(id);
+        if (known || definition.common?.states) {
+            const states = { ...known, ...definition.common.states };
+            this.codeLists.set(id, states);
+            definition.common.states = states;
+        }
+        const signature = JSON.stringify(definition);
+        if (this.knownObjects.get(id) === signature) {
+            return;
+        }
+        // names the user changed are kept
+        await this.extendObjectAsync(id, definition, { preserve: { common: ['name'] } });
+        this.knownObjects.set(id, signature);
+    }
+
+    /**
+     * Writes states of an appliance, creating the objects on the way
+     *
+     * @param {string} objectId - id of the appliance
+     * @param {import('./lib/mapping').StateDefinition[]} definitions - states with values
+     * @param {boolean} [withValues] - false only creates the objects
+     */
+    async writeStates(objectId, definitions, withValues = true) {
+        for (const definition of definitions) {
+            const id = `${objectId}.${definition.id}`;
+            const empty = definition.value === null || definition.value === '';
+            if (definition.optional && empty && !this.knownObjects.has(id) && !(await this.getObjectAsync(id))) {
+                continue;
+            }
+            const channel = definition.id.split('.')[0];
+            await this.ensureObject(`${objectId}.${channel}`, {
+                type: 'channel',
+                common: { name: mapping.CHANNELS[channel] },
+                native: {},
+            });
+            await this.ensureObject(id, { type: 'state', common: definition.common, native: {} });
+            if (withValues) {
+                await this.setStateChangedAsync(id, definition.value, true);
+            }
+        }
+    }
+
+    /**
+     * @param {string} deviceId - serial number of the API
+     * @param {any} data - {ident, state}
+     */
+    async updateAppliance(deviceId, data) {
+        const { objectId, appliance } = this.getAppliance(deviceId);
+        const first = !appliance.data;
+        appliance.data = data;
+        const { name, states } = mapping.deviceStates(data);
+        await this.ensureObject(objectId, {
+            type: 'device',
+            common: { name, statusStates: { onlineId: `${this.namespace}.${objectId}.info.reachable` } },
+            native: { deviceId },
+        });
+        await this.writeStates(objectId, states);
+        if (first) {
+            this.log.info(`Appliance found: ${name} (${data?.ident?.deviceIdentLabel?.techType || 'unknown model'})`);
+            await this.writeStates(objectId, mapping.commonControlStates(), false);
+            await this.setStateChangedAsync(`${objectId}.control.lastResult`, '', true);
+            if (appliance.actions) {
+                await this.updateActions(deviceId, appliance.actions);
+            }
+        }
+        await this.updateControlValues(objectId, appliance);
+
+        const status = data?.state?.status?.value_raw;
+        if (status === STATUS.OFF || status === STATUS.NOT_CONNECTED) {
+            appliance.programsRequested = false;
+        } else {
+            await this.loadPrograms(objectId, appliance);
+        }
+    }
+
+    /**
+     * @param {string} deviceId - serial number of the API
+     * @param {any} actions - accepted actions
+     */
+    async updateActions(deviceId, actions) {
+        const { objectId, appliance } = this.getAppliance(deviceId);
+        appliance.actions = actions;
+        if (!appliance.data) {
+            // the appliance itself has not been described yet
+            return;
+        }
+        await this.writeStates(objectId, mapping.controlStates(actions), false);
+        if (actions?.programId?.length) {
+            await this.writeStates(objectId, mapping.programControlStates(), false);
+        }
+        await this.setStateChangedAsync(`${objectId}.control.availableActions`, JSON.stringify(actions), true);
+        await this.updateControlValues(objectId, appliance);
+        await this.loadPrograms(objectId, appliance);
+    }
+
+    /**
+     * Sets the writable states to what the appliance currently does
+     *
+     * @param {string} objectId - id of the appliance
+     * @param {Appliance} appliance - appliance
+     */
+    async updateControlValues(objectId, appliance) {
+        const prefix = `${objectId}.control.`;
+        for (const id of this.knownObjects.keys()) {
+            if (id.startsWith(prefix)) {
+                const value = mapping.controlValue(id.slice(prefix.length), appliance.data?.state);
+                if (value !== undefined) {
+                    await this.setStateChangedAsync(id, value, true);
+                }
+            }
+        }
+    }
+
+    /**
+     * Asks for the programs once an appliance is switched on, asking while it is off may wake it up
+     *
+     * @param {string} objectId - id of the appliance
+     * @param {Appliance} appliance - appliance
+     */
+    async loadPrograms(objectId, appliance) {
+        const status = appliance.data?.state?.status?.value_raw;
+        const ready = status === STATUS.ON || status === STATUS.PROGRAMMED;
+        if (!ready || appliance.programsRequested || !appliance.actions?.programId) {
+            return;
+        }
+        appliance.programsRequested = true;
+        try {
+            const programs = await /** @type {MieleApi} */ (this.api).getPrograms(appliance.id);
+            if (programs.length) {
+                await this.writeStates(objectId, [mapping.programState(programs)], false);
+            }
+        } catch (error) {
+            this.log.debug(`No program list for ${objectId}: ${describeError(error).kind}`);
+        }
+    }
+
+    /**
+     * Sends a command
+     *
+     * @param {string} id - state id
+     * @param {ioBroker.State | null | undefined} state - written state
+     */
+    async onStateChange(id, state) {
+        if (!state || state.ack || !this.api) {
+            return;
+        }
+        const match = /^([^.]+)\.control\.([^.]+)$/.exec(id.slice(this.namespace.length + 1));
+        const appliance = match && this.appliances.get(match[1]);
+        if (!match || !appliance) {
+            this.log.warn(`${id} cannot be written, the appliance is not known (yet)`);
+            return;
+        }
+        const [, objectId, key] = match;
+        const name = appliance.data?.ident?.deviceName || appliance.data?.ident?.type?.value_localized || objectId;
+        let result = 'OK';
+        try {
+            const command = mapping.toCommand(key, state.val);
+            if (command) {
+                if (command.target === 'programs') {
+                    await this.api.startProgram(appliance.id, command.body);
+                } else {
+                    await this.api.sendAction(appliance.id, command.body);
+                }
+                this.log.info(`${name}: command "${key}" sent (${JSON.stringify(command.body)})`);
+            }
+            await this.setState(id, state.val, true);
+        } catch (error) {
+            const { kind, detail } = describeError(error);
+            result = detail ? `${kind} [${detail}]` : kind;
+            this.log.warn(`${name}: command "${key}" with value "${state.val}" failed. Cause: ${result}`);
+            // show the real situation again
+            const current = mapping.controlValue(key, appliance.data?.state);
+            if (current !== undefined) {
+                await this.setState(id, current, true);
+            }
+        }
+        await this.setState(`${objectId}.control.lastResult`, `${key}: ${result}`, true);
+    }
+
+    /**
+     * Handles the login buttons of the instance settings
+     *
+     * @param {ioBroker.Message} message - message of the settings page
+     */
+    async onMessage(message) {
+        if (!message?.callback) {
+            return;
+        }
+        const reply = answer => this.sendTo(message.from, message.command, answer, message.callback);
+        try {
+            if (!this.auth) {
+                throw new Error('Enter client ID and client secret and save the settings first.');
+            }
+            if (message.command === 'getLoginUrl') {
+                reply({ openUrl: await this.auth.createLoginUrl(), window: '_blank', saveConfig: false });
+            } else if (message.command === 'completeLogin') {
+                await this.auth.completeLogin(message.message?.response);
+                this.log.info('Signed in at Miele.');
+                this.startStream();
+                reply({ result: 'ok' });
+            } else {
+                throw new Error(`Unknown command ${message.command}`);
+            }
+        } catch (error) {
+            const { kind, detail } = describeError(error);
+            const text = detail ? `${kind}: ${detail}` : kind;
+            this.log.warn(`Login: ${text}`);
+            reply({ error: text });
+        }
+    }
+
+    /**
+     * @param {() => void} callback - Callback function
+     */
+    async onUnload(callback) {
+        try {
+            this.unloading = true;
+            this.stream?.stop();
+            // the login is kept, so that a restart does not need a new one
+            this.auth?.stop();
+            await this.setState('info.connection', false, true);
+        } catch (error) {
+            this.log.error(`Error during unloading: ${error.message}`);
+        } finally {
+            callback();
+        }
+    }
+}
+
+if (require.main !== module) {
+    // Export the constructor in compact mode
+    /**
+     * @param {Partial<utils.AdapterOptions>} [options] - Adapter options
+     * @param {{baseUrl?: string, endpoints?: any, timing?: any}} [overrides] - other servers and durations for tests
+     */
+    module.exports = (options, overrides) => new MieleCloud(options, overrides);
+} else {
+    // otherwise start the instance directly
+    new MieleCloud();
+}

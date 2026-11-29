@@ -1,0 +1,343 @@
+{
+    "i18n": true,
+    "type": "panel",
+    "items": {
+        "_appHeader": {
+            "type": "header",
+            "text": "appHeader",
+            "size": 3,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_appHint": {
+            "type": "staticText",
+            "text": "appHint",
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "clientId": {
+            "type": "text",
+            "label": "clientId",
+            "trim": true,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "clientSecret": {
+            "type": "password",
+            "label": "clientSecret",
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "country": {
+            "type": "select",
+            "label": "country",
+            "noTranslation": true,
+            "options": [
+                {
+                    "value": "at",
+                    "label": "Austria"
+                },
+                {
+                    "value": "au",
+                    "label": "Australia"
+                },
+                {
+                    "value": "be",
+                    "label": "Belgium"
+                },
+                {
+                    "value": "bg",
+                    "label": "Bulgaria"
+                },
+                {
+                    "value": "ca",
+                    "label": "Canada"
+                },
+                {
+                    "value": "ch",
+                    "label": "Switzerland"
+                },
+                {
+                    "value": "cn",
+                    "label": "China"
+                },
+                {
+                    "value": "cy",
+                    "label": "Cyprus"
+                },
+                {
+                    "value": "cz",
+                    "label": "Czechia"
+                },
+                {
+                    "value": "de",
+                    "label": "Germany"
+                },
+                {
+                    "value": "dk",
+                    "label": "Denmark"
+                },
+                {
+                    "value": "ee",
+                    "label": "Estonia"
+                },
+                {
+                    "value": "es",
+                    "label": "Spain"
+                },
+                {
+                    "value": "fi",
+                    "label": "Finland"
+                },
+                {
+                    "value": "fr",
+                    "label": "France"
+                },
+                {
+                    "value": "gb",
+                    "label": "United Kingdom"
+                },
+                {
+                    "value": "gr",
+                    "label": "Greece"
+                },
+                {
+                    "value": "hr",
+                    "label": "Croatia"
+                },
+                {
+                    "value": "hu",
+                    "label": "Hungary"
+                },
+                {
+                    "value": "ie",
+                    "label": "Ireland"
+                },
+                {
+                    "value": "it",
+                    "label": "Italy"
+                },
+                {
+                    "value": "lt",
+                    "label": "Lithuania"
+                },
+                {
+                    "value": "lu",
+                    "label": "Luxembourg"
+                },
+                {
+                    "value": "lv",
+                    "label": "Latvia"
+                },
+                {
+                    "value": "nl",
+                    "label": "Netherlands"
+                },
+                {
+                    "value": "no",
+                    "label": "Norway"
+                },
+                {
+                    "value": "pl",
+                    "label": "Poland"
+                },
+                {
+                    "value": "pt",
+                    "label": "Portugal"
+                },
+                {
+                    "value": "ro",
+                    "label": "Romania"
+                },
+                {
+                    "value": "se",
+                    "label": "Sweden"
+                },
+                {
+                    "value": "si",
+                    "label": "Slovenia"
+                },
+                {
+                    "value": "sk",
+                    "label": "Slovakia"
+                },
+                {
+                    "value": "us",
+                    "label": "United States"
+                },
+                {
+                    "value": "xx",
+                    "label": "Other"
+                }
+            ],
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "language": {
+            "type": "select",
+            "label": "language",
+            "options": [
+                {
+                    "value": "auto",
+                    "label": "languageAuto"
+                },
+                {
+                    "value": "de",
+                    "label": "Deutsch"
+                },
+                {
+                    "value": "en",
+                    "label": "English"
+                },
+                {
+                    "value": "es",
+                    "label": "Español"
+                },
+                {
+                    "value": "fr",
+                    "label": "Français"
+                },
+                {
+                    "value": "it",
+                    "label": "Italiano"
+                },
+                {
+                    "value": "nl",
+                    "label": "Nederlands"
+                },
+                {
+                    "value": "pl",
+                    "label": "Polski"
+                },
+                {
+                    "value": "pt",
+                    "label": "Português"
+                },
+                {
+                    "value": "ru",
+                    "label": "Русский"
+                }
+            ],
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "provider": {
+            "type": "select",
+            "label": "provider",
+            "options": [
+                {
+                    "value": "auto",
+                    "label": "providerAuto"
+                },
+                {
+                    "value": "legacy",
+                    "label": "providerLegacy"
+                },
+                {
+                    "value": "domestic",
+                    "label": "providerDomestic"
+                }
+            ],
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "redirectUri": {
+            "type": "text",
+            "label": "redirectUri",
+            "trim": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "_loginHeader": {
+            "type": "header",
+            "text": "loginHeader",
+            "size": 3,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_loginHint": {
+            "type": "staticText",
+            "text": "loginHint",
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_openLogin": {
+            "type": "sendTo",
+            "command": "getLoginUrl",
+            "label": "openLogin",
+            "variant": "contained",
+            "openUrl": true,
+            "disabled": "!_alive",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "authResponse": {
+            "type": "text",
+            "label": "authResponse",
+            "trim": true,
+            "doNotSave": true,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_completeLogin": {
+            "type": "sendTo",
+            "command": "completeLogin",
+            "label": "completeLogin",
+            "variant": "contained",
+            "jsonData": "{\"response\": \"${data.authResponse}\"}",
+            "showProcess": true,
+            "result": {
+                "ok": "loginSuccessful"
+            },
+            "disabled": "!_alive || !data.authResponse",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        }
+    }
+}

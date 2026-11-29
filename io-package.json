@@ -1,0 +1,158 @@
+{
+    "common": {
+        "name": "miele-cloud",
+        "version": "0.0.1",
+        "news": {
+            "0.0.1": {
+                "en": "initial release",
+                "de": "Erstveröffentlichung",
+                "ru": "Начальная версия",
+                "pt": "lançamento inicial",
+                "nl": "Eerste uitgave",
+                "fr": "Première version",
+                "it": "Versione iniziale",
+                "es": "Versión inicial",
+                "pl": "Pierwsze wydanie",
+                "uk": "Початкова версія",
+                "zh-cn": "首次出版"
+            }
+        },
+        "titleLang": {
+            "en": "Miele Cloud",
+            "de": "Miele Cloud",
+            "ru": "Миле Клауд",
+            "pt": "Nuvem Miele",
+            "nl": "Miele-wolk",
+            "fr": "Miele Nuage",
+            "it": "Miele Nuvola",
+            "es": "Nube Miele",
+            "pl": "Chmura Miele",
+            "uk": "Miele Cloud",
+            "zh-cn": "德国美诺 Miele 云"
+        },
+        "desc": {
+            "en": "Connects Miele@home appliances through the official Miele 3rd Party API",
+            "de": "Verbindet Miele@home-Geräte über die offizielle Miele 3rd Party API",
+            "ru": "Подключает бытовую технику Miele@ через официальный сторонний API Miele.",
+            "pt": "Conecta eletrodomésticos Miele@home através da API oficial de terceiros da Miele",
+            "nl": "Verbindt Miele@home-apparaten via de officiële Miele 3rd Party API",
+            "fr": "Connecte les appareils Miele@home via l'API tierce officielle Miele",
+            "it": "Collega gli elettrodomestici Miele@home tramite l'API ufficiale di terze parti Miele",
+            "es": "Conecta los electrodomésticos Miele@home a través de la API oficial de terceros de Miele",
+            "pl": "Łączy urządzenia Miele@home za pośrednictwem oficjalnego interfejsu API Miele",
+            "uk": "Підключає техніку Miele@home через офіційний сторонній API Miele",
+            "zh-cn": "通过官方 Miele 3rd Party API 连接 Miele@home 电器"
+        },
+        "authors": [
+            "Stefan Bühler <iobroker@mailcarrier.ch>"
+        ],
+        "keywords": [
+            "miele",
+            "miele@home",
+            "household",
+            "appliances",
+            "fridge",
+            "oven",
+            "dishwasher",
+            "washing machine"
+        ],
+        "licenseInformation": {
+            "type": "free",
+            "license": "MIT"
+        },
+        "platform": "Javascript/Node.js",
+        "icon": "miele-cloud.svg",
+        "enabled": true,
+        "extIcon": "https://raw.githubusercontent.com/bueste/ioBroker.miele-cloud/main/admin/miele-cloud.svg",
+        "readme": "https://github.com/bueste/ioBroker.miele-cloud/blob/main/README.md",
+        "loglevel": "info",
+        "tier": 3,
+        "mode": "daemon",
+        "type": "household",
+        "compact": true,
+        "connectionType": "cloud",
+        "dataSource": "push",
+        "adminUI": {
+            "config": "json"
+        },
+        "dependencies": [
+            {
+                "js-controller": ">=6.0.11"
+            }
+        ],
+        "globalDependencies": [
+            {
+                "admin": ">=7.6.20"
+            }
+        ],
+        "messagebox": true
+    },
+    "native": {
+        "clientId": "",
+        "clientSecret": "",
+        "country": "de",
+        "language": "auto",
+        "provider": "auto",
+        "redirectUri": "http://localhost"
+    },
+    "objects": [],
+    "instanceObjects": [
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": "Information"
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.connection",
+            "type": "state",
+            "common": {
+                "role": "indicator.connected",
+                "name": "Device or service connected",
+                "type": "boolean",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.tokenData",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Stored login (encrypted)",
+                    "de": "Gespeicherte Anmeldung (verschlüsselt)"
+                },
+                "type": "string",
+                "role": "text",
+                "read": true,
+                "write": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.tokenExpires",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Login valid until",
+                    "de": "Anmeldung gültig bis"
+                },
+                "type": "number",
+                "role": "date.end",
+                "read": true,
+                "write": false
+            },
+            "native": {}
+        }
+    ],
+    "encryptedNative": [
+        "clientSecret"
+    ],
+    "protectedNative": [
+        "clientSecret"
+    ]
+}

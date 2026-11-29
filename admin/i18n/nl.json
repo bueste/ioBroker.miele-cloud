@@ -1,0 +1,20 @@
+{
+    "appHeader": "Miele-applicatie",
+    "appHint": "Registreer een applicatie op developer.miele.com en vul hier de client-ID en het clientgeheim in. Sla de instellingen op voordat u inlogt.",
+    "clientId": "Client-ID",
+    "clientSecret": "Clientgeheim",
+    "country": "Land van het Miele-account",
+    "language": "Taal van de teksten",
+    "languageAuto": "Systeemtaal",
+    "provider": "Inlogdienst",
+    "providerAuto": "Automatisch (op land)",
+    "providerLegacy": "Vorige Miele-login",
+    "providerDomestic": "Nieuwe Miele-login",
+    "redirectUri": "Omleidingsadres",
+    "loginHeader": "Inloggen",
+    "loginHint": "1. Open de inlogpagina van Miele en log in. 2. De browser gaat daarna naar het omleidingsadres; een foutpagina is daar normaal. 3. Kopieer het volledige adres uit de adresbalk, plak het hieronder en rond het inloggen af.",
+    "openLogin": "Miele-login openen",
+    "authResponse": "Adres na het inloggen",
+    "completeLogin": "Inloggen afronden",
+    "loginSuccessful": "Ingelogd"
+}

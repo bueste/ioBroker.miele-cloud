@@ -1,0 +1,20 @@
+{
+    "appHeader": "Applicazione Miele",
+    "appHint": "Registrare un'applicazione su developer.miele.com e inserire qui ID client e segreto client. Salvare le impostazioni prima di accedere.",
+    "clientId": "ID client",
+    "clientSecret": "Segreto client",
+    "country": "Paese dell'account Miele",
+    "language": "Lingua dei testi",
+    "languageAuto": "Lingua di sistema",
+    "provider": "Servizio di accesso",
+    "providerAuto": "Automatico (in base al paese)",
+    "providerLegacy": "Accesso Miele precedente",
+    "providerDomestic": "Nuovo accesso Miele",
+    "redirectUri": "Indirizzo di reindirizzamento",
+    "loginHeader": "Accesso",
+    "loginHint": "1. Aprire la pagina di accesso Miele e accedere. 2. Il browser viene poi inviato all'indirizzo di reindirizzamento; una pagina di errore è normale. 3. Copiare l'indirizzo completo dalla barra degli indirizzi, incollarlo qui sotto e completare l'accesso.",
+    "openLogin": "Apri accesso Miele",
+    "authResponse": "Indirizzo dopo l'accesso",
+    "completeLogin": "Completa accesso",
+    "loginSuccessful": "Accesso riuscito"
+}

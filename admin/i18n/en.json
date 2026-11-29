@@ -1,0 +1,20 @@
+{
+    "appHeader": "Miele application",
+    "appHint": "Register an application at developer.miele.com and enter its client ID and client secret here. Save the settings before you sign in.",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "country": "Country of the Miele account",
+    "language": "Language of the texts",
+    "languageAuto": "System language",
+    "provider": "Login service",
+    "providerAuto": "Automatic (by country)",
+    "providerLegacy": "Previous Miele login",
+    "providerDomestic": "New Miele login",
+    "redirectUri": "Redirect address",
+    "loginHeader": "Login",
+    "loginHint": "1. Open the Miele login page and sign in. 2. The browser is then sent to the redirect address, an error page there is normal. 3. Copy the complete address from the address bar, paste it below and finish the login.",
+    "openLogin": "Open Miele login",
+    "authResponse": "Address after the login",
+    "completeLogin": "Finish login",
+    "loginSuccessful": "Login successful"
+}
