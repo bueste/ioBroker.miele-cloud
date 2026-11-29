@@ -14,6 +14,8 @@ const mapping = require('./lib/mapping');
 const { API_BASE_URL, API_LANGUAGES, STATUS } = require('./lib/constants');
 
 const TOKEN_STATE = 'info.tokenData';
+// after a command the appliance needs a moment, older values are not shown during this time
+const COMMAND_SETTLE_TIME = 90_000;
 const OLD_ADAPTER = 'system.adapter.mielecloudservice.0';
 
 // answers shown on the settings page and on the page after the login
@@ -44,6 +46,8 @@ const TEXTS = {
  * @property {any} [data] - last {ident, state} of the API
  * @property {any} [actions] - last accepted actions
  * @property {boolean} programsRequested - the programs were asked for since the appliance was switched on
+ * @property {Set<string>} controls - existing writable states that follow the appliance state
+ * @property {Map<string, {value: ioBroker.StateValue, until: number}>} pending - commands not yet reported back
  */
 
 class MieleCloud extends utils.Adapter {
@@ -72,6 +76,8 @@ class MieleCloud extends utils.Adapter {
         /** codes and texts seen per state */
         /** @type {Map<string, Record<string, string>>} */
         this.codeLists = new Map();
+        /** @type {Set<string>} optional states looked up and not found */
+        this.absentObjects = new Set();
         // timers of the adapter, they are cleared by the controller when the instance stops
         this.timers = {
             setTimeout: (callback, ms) => this.setTimeout(callback, ms),
@@ -251,7 +257,7 @@ class MieleCloud extends utils.Adapter {
         const objectId = this.toObjectId(deviceId);
         let appliance = this.appliances.get(objectId);
         if (!appliance) {
-            appliance = { id: deviceId, programsRequested: false };
+            appliance = { id: deviceId, programsRequested: false, controls: new Set(), pending: new Map() };
             this.appliances.set(objectId, appliance);
         }
         return { objectId, appliance };
@@ -291,8 +297,14 @@ class MieleCloud extends utils.Adapter {
         for (const definition of definitions) {
             const id = `${objectId}.${definition.id}`;
             const empty = definition.value === null || definition.value === '';
-            if (definition.optional && empty && !this.knownObjects.has(id) && !(await this.getObjectAsync(id))) {
-                continue;
+            if (definition.optional && empty && !this.knownObjects.has(id)) {
+                if (this.absentObjects.has(id)) {
+                    continue;
+                }
+                if (!(await this.getObjectAsync(id))) {
+                    this.absentObjects.add(id);
+                    continue;
+                }
             }
             const channel = definition.id.split('.')[0];
             await this.ensureObject(`${objectId}.${channel}`, {
@@ -301,6 +313,12 @@ class MieleCloud extends utils.Adapter {
                 native: {},
             });
             await this.ensureObject(id, { type: 'state', common: definition.common, native: {} });
+            if (channel === 'control') {
+                const key = definition.id.slice('control.'.length);
+                if (mapping.DERIVED_CONTROLS.includes(key)) {
+                    this.appliances.get(objectId)?.controls.add(key);
+                }
+            }
             if (withValues) {
                 await this.setStateChangedAsync(id, definition.value, true);
             }
@@ -324,6 +342,12 @@ class MieleCloud extends utils.Adapter {
         await this.writeStates(objectId, states);
         if (first) {
             this.log.info(`Appliance found: ${name} (${data?.ident?.deviceIdentLabel?.techType || 'unknown model'})`);
+            // Miele only lists what is possible right now, states created earlier have to be kept up to date too
+            for (const key of mapping.DERIVED_CONTROLS) {
+                if (await this.getObjectAsync(`${objectId}.control.${key}`)) {
+                    appliance.controls.add(key);
+                }
+            }
             await this.writeStates(objectId, mapping.commonControlStates(), false);
             await this.setStateChangedAsync(`${objectId}.control.lastResult`, '', true);
             if (appliance.actions) {
@@ -367,14 +391,19 @@ class MieleCloud extends utils.Adapter {
      * @param {Appliance} appliance - appliance
      */
     async updateControlValues(objectId, appliance) {
-        const prefix = `${objectId}.control.`;
-        for (const id of this.knownObjects.keys()) {
-            if (id.startsWith(prefix)) {
-                const value = mapping.controlValue(id.slice(prefix.length), appliance.data?.state);
-                if (value !== undefined) {
-                    await this.setStateChangedAsync(id, value, true);
-                }
+        for (const key of appliance.controls) {
+            const value = mapping.controlValue(key, appliance.data?.state);
+            if (value === undefined) {
+                continue;
             }
+            const pending = appliance.pending.get(key);
+            if (pending) {
+                if (value !== pending.value && Date.now() < pending.until) {
+                    continue;
+                }
+                appliance.pending.delete(key);
+            }
+            await this.setStateChangedAsync(`${objectId}.control.${key}`, value, true);
         }
     }
 
@@ -429,6 +458,17 @@ class MieleCloud extends utils.Adapter {
                     await this.api.sendAction(appliance.id, command.body);
                 }
                 this.log.info(`${name}: command "${key}" sent (${JSON.stringify(command.body)})`);
+            }
+            const wanted = command && mapping.controlValue(key, appliance.data?.state);
+            if (wanted !== undefined && wanted !== null) {
+                // the value as the appliance state will report it once the command has been carried out
+                const value =
+                    typeof wanted === 'boolean'
+                        ? !!state.val && state.val !== 'false'
+                        : typeof wanted === 'number'
+                          ? Number(state.val)
+                          : state.val;
+                appliance.pending.set(key, { value, until: Date.now() + COMMAND_SETTLE_TIME });
             }
             await this.setState(id, state.val, true);
         } catch (error) {

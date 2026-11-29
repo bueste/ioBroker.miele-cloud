@@ -268,6 +268,39 @@ describe('adapter', function () {
         });
     });
 
+    it('does not flicker while a command is being carried out', async () => {
+        server.devices[freezer].state.status = { value_raw: 5, value_localized: 'In use' };
+        server.send('devices', server.devices);
+        await until(() => adapter.val(`${freezer}.control.superFreezing`) === false, 'normal operation');
+        await adapter.command(`${freezer}.control.superFreezing`, true);
+        // the appliance still reports the old situation
+        server.devices[freezer].state.signalDoor = false;
+        server.send('devices', server.devices);
+        await until(() => adapter.val(`${freezer}.signals.door`) === false, 'event');
+        await adapter.queue;
+        assert.equal(adapter.val(`${freezer}.control.superFreezing`), true);
+        server.devices[freezer].state.status = { value_raw: 13, value_localized: 'SuperFreezing' };
+        server.devices[freezer].state.signalDoor = true;
+        server.send('devices', server.devices);
+        await until(() => adapter.val(`${freezer}.signals.door`) === true, 'confirmation');
+        await adapter.queue;
+        assert.equal(adapter.val(`${freezer}.control.superFreezing`), true);
+    });
+
+    it('updates controls created earlier although Miele does not list them after a restart', async () => {
+        const { config, objects, states } = adapter;
+        await new Promise(resolve => adapter.handlers.unload(resolve));
+        states.set(`${freezer}.control.superFreezing`, { val: false, ack: true });
+        const listed = server.actions[freezer].processAction;
+        server.actions[freezer].processAction = [];
+        adapter = loadAdapter(overrides);
+        Object.assign(adapter, { config, objects, states });
+        await adapter.handlers.ready();
+        await until(() => adapter.val(`${freezer}.control.superFreezing`) === true, 'refreshed control');
+        server.actions[freezer].processAction = listed;
+        server.log.eventRequests = 1;
+    });
+
     it('reconnects after an interruption and logs the cause', async () => {
         adapter.messages.length = 0;
         server.drop();

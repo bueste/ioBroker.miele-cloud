@@ -115,6 +115,7 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
 * (Stefan Bühler) login with one click, Miele sends the browser back to ioBroker; copying the address is the fallback
 * (Stefan Bühler) every interruption of the connection is logged with its cause
 * (Stefan Bühler) the settings page shows the login state and can take over the client ID of mielecloudservice
+* (Stefan Bühler) switches stay up to date after a restart and do not flicker after a command; a login is only given up after repeated rejections
 
 [Older changes](CHANGELOG_OLD.md)
 
