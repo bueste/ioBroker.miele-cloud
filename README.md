@@ -9,7 +9,7 @@
 Connects Miele@home appliances ([miele.com](https://www.miele.com)) to ioBroker through the official
 [Miele 3rd Party API](https://developer.miele.com): status, temperatures, doors, programs and remote control.
 
-German documentation: [docs/de/README.md](docs/de/README.md)
+German documentation: [doc/de/README.md](doc/de/README.md)
 
 ## Features
 
@@ -55,7 +55,7 @@ shows an error page at `http://localhost`, which is normal. Copy its complete ad
 
 **Copy client ID from mielecloudservice** takes over the client ID. The client secret has to be entered once more:
 ioBroker protects it, other adapters cannot read it. The state names differ, see the table in the
-[German documentation](docs/de/README.md#umstieg-von-mielecloudservice).
+[German documentation](doc/de/README.md#umstieg-von-mielecloudservice).
 
 ## Objects
 
@@ -109,6 +109,10 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+* (Stefan Bühler) the German documentation is shown in admin, the product name is no longer translated
+
 ### 0.1.1 (2026-11-29)
 * (Stefan Bühler) object names are translated into all ioBroker languages
 

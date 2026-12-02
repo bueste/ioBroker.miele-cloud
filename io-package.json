@@ -33,15 +33,15 @@
         "titleLang": {
             "en": "Miele Cloud",
             "de": "Miele Cloud",
-            "ru": "Миле Клауд",
-            "pt": "Nuvem Miele",
-            "nl": "Miele-wolk",
-            "fr": "Miele Nuage",
-            "it": "Miele Nuvola",
-            "es": "Nube Miele",
-            "pl": "Chmura Miele",
+            "ru": "Miele Cloud",
+            "pt": "Miele Cloud",
+            "nl": "Miele Cloud",
+            "fr": "Miele Cloud",
+            "it": "Miele Cloud",
+            "es": "Miele Cloud",
+            "pl": "Miele Cloud",
             "uk": "Miele Cloud",
-            "zh-cn": "德国美诺 Miele 云"
+            "zh-cn": "Miele Cloud"
         },
         "desc": {
             "en": "Connects Miele@home appliances through the official Miele 3rd Party API",
@@ -55,6 +55,10 @@
             "pl": "Łączy urządzenia Miele@home za pośrednictwem oficjalnego interfejsu API Miele",
             "uk": "Підключає техніку Miele@home через офіційний сторонній API Miele",
             "zh-cn": "通过官方 Miele 3rd Party API 连接 Miele@home 电器"
+        },
+        "docs": {
+            "en": "README.md",
+            "de": "doc/de/README.md"
         },
         "authors": [
             "Stefan Bühler <iobroker@mailcarrier.ch>"
