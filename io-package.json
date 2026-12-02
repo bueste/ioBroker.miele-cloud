@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "miele-cloud",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "news": {
+            "0.1.2": {
+                "en": "the German documentation is shown in admin, the product name is no longer translated",
+                "de": "die deutsche Dokumentation wird im Admin angezeigt, der Produktname wird nicht mehr übersetzt",
+                "ru": "немецкая документация отображается в admin, название продукта больше не переводится",
+                "pt": "a documentação alemã é mostrada no admin, o nome do produto já não é traduzido",
+                "nl": "de Duitse documentatie wordt in admin getoond, de productnaam wordt niet meer vertaald",
+                "fr": "la documentation allemande est affichée dans l’admin, le nom du produit n’est plus traduit",
+                "it": "la documentazione tedesca è mostrata in admin, il nome del prodotto non è più tradotto",
+                "es": "la documentación en alemán se muestra en admin, el nombre del producto ya no se traduce",
+                "pl": "niemiecka dokumentacja jest widoczna w adminie, nazwa produktu nie jest już tłumaczona",
+                "uk": "німецька документація відображається в admin, назва продукту більше не перекладається",
+                "zh-cn": "在 admin 中显示德语文档，产品名称不再翻译"
+            },
             "0.1.1": {
                 "en": "object names are translated into all ioBroker languages",
                 "de": "Objektnamen sind in alle ioBroker-Sprachen übersetzt",

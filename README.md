@@ -109,8 +109,7 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.1.2 (2026-12-02)
 * (Stefan Bühler) the German documentation is shown in admin, the product name is no longer translated
 
 ### 0.1.1 (2026-11-29)
