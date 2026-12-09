@@ -1,6 +1,6 @@
 {
   "name": "iobroker.miele-cloud",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Connects Miele@home appliances through the official Miele 3rd Party API",
   "author": {
     "name": "Stefan Bühler",

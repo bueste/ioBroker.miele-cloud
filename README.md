@@ -109,7 +109,7 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.3 (2026-12-09)
 * (Stefan Bühler) new state `info.unreachable` (role `indicator.maintenance.unreach`, inverse of `info.reachable`) so that the type detector recognises the appliances; object IDs are restricted to letters, digits, `_` and `-`
 
 ### 0.1.2 (2026-12-02)

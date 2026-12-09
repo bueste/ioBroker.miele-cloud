@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "miele-cloud",
-        "version": "0.1.2",
+        "version": "0.1.3",
         "news": {
+            "0.1.3": {
+                "en": "new state info.unreachable for the device type detector, object IDs are restricted to safe characters",
+                "de": "neuer Datenpunkt info.unreachable für die Gerätetyp-Erkennung, Objekt-IDs auf sichere Zeichen beschränkt",
+                "ru": "новое состояние info.unreachable для определения типа устройства, идентификаторы объектов ограничены безопасными символами",
+                "pt": "novo estado info.unreachable para a deteção do tipo de dispositivo, os IDs dos objetos limitam-se a carateres seguros",
+                "nl": "nieuwe status info.unreachable voor de apparaattypedetectie, object-ID's beperkt tot veilige tekens",
+                "fr": "nouvel état info.unreachable pour la détection du type d’appareil, ID d’objet limités aux caractères sûrs",
+                "it": "nuovo stato info.unreachable per il rilevamento del tipo di dispositivo, ID degli oggetti limitati a caratteri sicuri",
+                "es": "nuevo estado info.unreachable para la detección del tipo de dispositivo, ID de objeto limitados a caracteres seguros",
+                "pl": "nowy stan info.unreachable dla wykrywania typu urządzenia, identyfikatory obiektów ograniczone do bezpiecznych znaków",
+                "uk": "новий стан info.unreachable для визначення типу пристрою, ідентифікатори об’єктів обмежено безпечними символами",
+                "zh-cn": "新增 info.unreachable 状态用于设备类型检测，对象 ID 仅限安全字符"
+            },
             "0.1.2": {
                 "en": "the German documentation is shown in admin, the product name is no longer translated",
                 "de": "die deutsche Dokumentation wird im Admin angezeigt, der Produktname wird nicht mehr übersetzt",
