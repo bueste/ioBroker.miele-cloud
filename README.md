@@ -64,7 +64,7 @@ reports one.
 
 | Channel | States |
 |---|---|
-| `info` | name, type, model, serial number, module and firmware, `reachable` |
+| `info` | name, type, model, serial number, module and firmware, `reachable`, `unreachable` |
 | `status` | `code`, `text`, `working`, remote control flags, light, ventilation step, spin speed, drying step, battery |
 | `signals` | `door`, `failure`, `info` |
 | `program` | `id`, `name`, `type`, `typeText`, `phase`, `phaseText` (not for fridges, freezers and wine units) |
@@ -109,6 +109,9 @@ MobileStart to be enabled on the appliance. `control.availableActions` shows wha
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Stefan Bühler) new state `info.unreachable` (role `indicator.maintenance.unreach`, inverse of `info.reachable`) so that the type detector recognises the appliances; object IDs are restricted to letters, digits, `_` and `-`
+
 ### 0.1.2 (2026-12-02)
 * (Stefan Bühler) the German documentation is shown in admin, the product name is no longer translated
 

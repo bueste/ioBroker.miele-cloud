@@ -228,6 +228,7 @@ class MieleCloud extends utils.Adapter {
             for (const [objectId, appliance] of this.appliances) {
                 if (!(appliance.id in data) && appliance.data) {
                     await this.setStateChangedAsync(`${objectId}.info.reachable`, false, true);
+                    await this.setStateChangedAsync(`${objectId}.info.unreachable`, true, true);
                 }
             }
         } else if (name === 'actions') {
@@ -246,7 +247,7 @@ class MieleCloud extends utils.Adapter {
      * @returns {string} id usable in ioBroker
      */
     toObjectId(deviceId) {
-        return String(deviceId).replace(this.FORBIDDEN_CHARS, '_').replace(/[.\s]/g, '_');
+        return String(deviceId).replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
     /**
