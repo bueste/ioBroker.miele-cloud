@@ -138,7 +138,7 @@ by Miele. It uses the public 3rd Party API under the terms Miele sets for it. Th
 ## License
 MIT License
 
-Copyright (c) 2026 Stefan Bühler <iobroker@mailcarrier.ch>
+Copyright (c) 2026-2027 Stefan Bühler <iobroker@mailcarrier.ch>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
