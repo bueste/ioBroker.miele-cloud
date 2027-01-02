@@ -77,6 +77,7 @@ async function startServer(options = {}) {
         programs: [{ programId: 6, program: 'ECO' }],
         rejectCommands: false,
         rejectRefresh: false,
+        unavailable: false,
         log,
         send(name, data) {
             for (const res of streams) {
@@ -101,6 +102,9 @@ async function startServer(options = {}) {
             if (url.pathname === '/token') {
                 const form = Object.fromEntries(new URLSearchParams(body));
                 log.tokenRequests.push(form);
+                if (server.unavailable) {
+                    return json(503, { message: 'Service Temporarily Unavailable' });
+                }
                 if (form.grant_type === 'refresh_token' && server.rejectRefresh) {
                     return json(400, { error: 'invalid_grant' });
                 }

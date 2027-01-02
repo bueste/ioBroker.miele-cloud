@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "miele-cloud",
-        "version": "0.1.3",
+        "version": "0.1.4",
         "news": {
+            "0.1.4": {
+                "en": "while the Miele login service is unavailable, a new token is requested only every 5 minutes and the warning is logged once",
+                "de": "bei einer Störung des Miele-Anmeldedienstes wird nur alle 5 Minuten ein neues Token angefragt und einmal gewarnt",
+                "ru": "пока служба входа Miele недоступна, новый токен запрашивается только каждые 5 минут, а предупреждение записывается один раз",
+                "pt": "enquanto o serviço de início de sessão da Miele está indisponível, um novo token só é pedido a cada 5 minutos e o aviso é registado uma vez",
+                "nl": "zolang de Miele-inlogdienst niet bereikbaar is, wordt alleen om de 5 minuten een nieuw token aangevraagd en één keer gewaarschuwd",
+                "fr": "tant que le service de connexion Miele est indisponible, un nouveau jeton n’est demandé que toutes les 5 minutes et l’avertissement n’est écrit qu’une fois",
+                "it": "mentre il servizio di accesso Miele non è disponibile, un nuovo token viene richiesto solo ogni 5 minuti e l’avviso è registrato una volta",
+                "es": "mientras el servicio de inicio de sesión de Miele no está disponible, solo se pide un token nuevo cada 5 minutos y el aviso se registra una vez",
+                "pl": "gdy usługa logowania Miele jest niedostępna, nowy token jest pobierany tylko co 5 minut, a ostrzeżenie zapisywane jest raz",
+                "uk": "поки служба входу Miele недоступна, новий токен запитується лише кожні 5 хвилин, а попередження записується один раз",
+                "zh-cn": "当 Miele 登录服务不可用时，每 5 分钟才请求一次新令牌，且警告只记录一次"
+            },
             "0.1.3": {
                 "en": "new state info.unreachable for the device type detector, object IDs are restricted to safe characters",
                 "de": "neuer Datenpunkt info.unreachable für die Gerätetyp-Erkennung, Objekt-IDs auf sichere Zeichen beschränkt",
